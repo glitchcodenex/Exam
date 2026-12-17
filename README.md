@@ -125,6 +125,7 @@ Syllabus totals (7) stay separate from preparation targets (6): the 7th module c
 
 ## Notes
 
+- When you change any cached file (HTML, CSS, JS, icons), increase `CACHE_VERSION` in `service-worker.js` so installed users get the "new version ready" reload prompt.
 - Data lives only in this browser profile. Clearing site data or browser storage removes it — export backups regularly.
 - Fonts use `Inter` when installed locally, otherwise the system sans-serif stack, so no network request is required.
 - Icons are inline SVG (Lucide-style geometry) so they work offline.

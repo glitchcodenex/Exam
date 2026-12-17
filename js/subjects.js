@@ -28,8 +28,7 @@
       '<div class="form-grid">' +
       '<div class="field span-2"><label for="sf-name">Subject name *</label><input class="input" id="sf-name" name="name" required maxlength="120" value="' + SHQ.esc(s.name || '') + '" placeholder="e.g. Probability &amp; Statistics"></div>' +
       '<div class="field"><label for="sf-code">Subject code</label><input class="input" id="sf-code" name="code" maxlength="30" value="' + SHQ.esc(s.code || '') + '" placeholder="e.g. CUTM1005"></div>' +
-      '<div class="field"><label for="sf-color">Colour</label><select class="input" id="sf-color" name="color">' +
-      colors.map((c, i) => '<option value="' + c + '"' + ((s.color || COLORS[0]) === c ? ' selected' : '') + '>Colour ' + (i + 1) + '</option>').join('') + '</select></div>' +
+      '<div class="field"><label for="sf-color">Colour</label><input class="input" id="sf-color" name="color" type="color" value="' + SHQ.esc(s.color || COLORS[0]) + '"></div>' +
       '<div class="field"><label for="sf-modules">Total modules (syllabus)</label><input class="input" id="sf-modules" name="moduleCount" type="number" min="0" max="60" step="1" value="' + (s.moduleCount == null ? 0 : s.moduleCount) + '"><span class="hint">Actual module count for the syllabus.</span></div>' +
       '<div class="field"><label for="sf-target">Preparation target</label><input class="input" id="sf-target" name="prepTarget" type="number" min="0" max="60" step="1" value="' + (s.prepTarget == null ? (s.moduleCount == null ? 0 : s.moduleCount) : s.prepTarget) + '"><span class="hint">How many modules you plan to prepare first. Can be less than the syllabus total.</span></div>' +
       '<div class="field"><label for="sf-examdate">Examination date</label><input class="input" id="sf-examdate" name="examDate" type="date" value="' + SHQ.esc(s.examDate || '') + '"></div>' +

@@ -147,9 +147,9 @@
   }
 
   async function fixActiveSemester() {
-    const sem = SHQ.get.activeSemester();
     const id = SHQ.setting('activeSemesterId');
-    if (id && !sem) {
+    const exists = id && SHQ.state.semesters.some(s => s.id === id);
+    if (!exists) {
       const next = SHQ.state.semesters.find(s => !s.archived) || null;
       await SHQ.setSetting('activeSemesterId', next ? next.id : null);
     }
@@ -314,8 +314,20 @@
       if (!ok) return;
       await SHQ.db.put('semesters', Object.assign({}, s, { archived: !s.archived }));
       await SHQ.db.loadAll();
-      if (s.archived) { await SHQ.setSetting('activeSemesterId', s.id); await SHQ.setSetting('examModeSubjectId', null); }
-      SHQ.toast(s.archived ? 'Semester restored and set active.' : 'Semester archived.', 'success');
+      if (s.archived) {
+        // It was archived before, so it is restored now: make it active.
+        await SHQ.setSetting('activeSemesterId', s.id);
+        await SHQ.setSetting('examModeSubjectId', null);
+        SHQ.toast('Semester restored and set active.', 'success');
+      } else {
+        // It was active before, so it is archived now.
+        if (SHQ.setting('activeSemesterId') === s.id) {
+          const next = SHQ.state.semesters.find(x => !x.archived) || null;
+          await SHQ.setSetting('activeSemesterId', next ? next.id : null);
+          await SHQ.setSetting('examModeSubjectId', null);
+        }
+        SHQ.toast('Semester archived. Historical records are kept.', 'success');
+      }
       SHQ.rerender();
     }));
     view.querySelectorAll('[data-sem-delete]').forEach(b => b.addEventListener('click', async () => {

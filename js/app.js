@@ -389,6 +389,15 @@
       await SHQ.setSetting('theme', next);
       applyTheme();
     });
+    const skipLink = document.querySelector('.skip-link');
+    if (skipLink) skipLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      const v = document.getElementById('view');
+      if (v) {
+        v.focus();
+        if (typeof v.scrollIntoView === 'function') v.scrollIntoView({ block: 'start' });
+      }
+    });
     try {
       await SHQ.db.loadAll();
     } catch (err) {
@@ -397,11 +406,13 @@
         '</p><p class="small muted mt-2">STUDY//HQ stores data in this browser with IndexedDB. Check that private mode is off and that site data is allowed, then reload.</p></div>';
       return;
     }
-    // Repair a dangling active semester pointer
+    // Repair a missing or dangling active semester pointer
     const activeId = SHQ.setting('activeSemesterId');
-    if (activeId && !SHQ.state.semesters.some(s => s.id === activeId)) {
-      const next = SHQ.state.semesters.find(s => !s.archived) || null;
-      await SHQ.setSetting('activeSemesterId', next ? next.id : null);
+    if (!activeId || !SHQ.state.semesters.some(s => s.id === activeId)) {
+      if (SHQ.state.semesters.length) {
+        const next = SHQ.state.semesters.find(s => !s.archived) || null;
+        if (next) await SHQ.setSetting('activeSemesterId', next.id);
+      }
     }
     applyTheme();
     try { await SHQ.db.markMissedTasks(); } catch (e) { console.warn(e); }

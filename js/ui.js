@@ -254,7 +254,7 @@
   function tick() {
     if (!timer.running) return;
     const now = Date.now();
-    timer.elapsed += Math.floor((now - timer.lastTick) / 1000);
+    timer.elapsed += (now - timer.lastTick) / 1000;
     timer.lastTick = now;
     const el = document.querySelector('[data-timer-time]');
     if (el) el.textContent = fmtClock(timer.elapsed);
@@ -318,7 +318,7 @@
         store: 'studySessions',
         obj: {
           id: SHQ.uid('sess'), moduleId: meta.moduleId, subjectId: meta.subjectId, taskId: meta.taskId,
-          title: meta.title, date: date, minutes: minutes, seconds: secs, createdAt: SHQ.nowISO()
+          title: meta.title, date: date, minutes: minutes, seconds: Math.round(secs * 10) / 10, createdAt: SHQ.nowISO()
         }
       }],
       activity: { date: date, deltas: { minutes: minutes, sessions: 1 } }
@@ -331,6 +331,7 @@
       await SHQ.db.commit(ops);
       await SHQ.db.loadAll();
       stopTimer(true);
+      if (SHQ.rerender) await SHQ.rerender();
       toast('Saved ' + minutes + ' min study session.', 'success');
     } catch (err) {
       toast('Could not save session: ' + (err && err.message ? err.message : 'unknown error'), 'error');

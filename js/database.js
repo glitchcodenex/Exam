@@ -392,6 +392,25 @@
     ];
     const colors = ['#3f7d5c', '#4f6f9f', '#8a5a9e', '#a06a3b', '#3b7d8a', '#9a5b5b', '#5d7a3a', '#6b6f9c'];
     const startDay = today();
+    const goal = Math.max(15, Number(setting('dailyGoalMinutes')) || 120);
+    const sampleDuration = 30;
+    const load = {};
+    SHQ.state.tasks.forEach(t => {
+      if (t.status !== 'completed' && t.status !== 'cancelled') load[t.date] = (load[t.date] || 0) + (Number(t.duration) || 0);
+    });
+    function pickDay(examDate) {
+      const candidates = [];
+      let day = startDay;
+      while (day < examDate) { candidates.push(day); day = addDays(day, 1); }
+      if (!candidates.length) candidates.push(startDay);
+      let best = null, bestLoad = Infinity;
+      for (let i = 0; i < candidates.length; i++) {
+        const used = load[candidates[i]] || 0;
+        if (used + sampleDuration <= goal) return candidates[i];
+        if (used < bestLoad) { bestLoad = used; best = candidates[i]; }
+      }
+      return best;
+    }
     rows.forEach((row, idx) => {
       const built = buildSubjectRecords({
         semesterId: semId, name: row[0], code: row[1], moduleCount: row[2],
@@ -402,17 +421,14 @@
       built.puts.forEach(p => puts.push(p));
       const prep = row[4];
       if (prep > 0) {
-        const days = [];
-        let d = startDay;
-        while (d < row[3]) { days.push(d); d = addDays(d, 1); }
-        if (!days.length) days.push(startDay);
         for (let n = 1; n <= prep; n++) {
-          const dayIdx = Math.min(days.length - 1, Math.floor((n - 1) * days.length / prep));
+          const assignDay = pickDay(row[3]);
+          load[assignDay] = (load[assignDay] || 0) + sampleDuration;
           puts.push({
             store: 'tasks',
             obj: {
               id: uid('task'), subjectId: built.subject.id, moduleId: null, title: 'Study ' + row[0] + ' — Module ' + n,
-              description: 'Initial learning target', date: days[dayIdx], duration: 60,
+              description: 'Initial learning target', date: assignDay, duration: sampleDuration,
               priority: n <= 2 ? 'high' : 'medium', status: 'pending', type: 'study',
               createdAt: nowISO(), completedAt: null, history: []
             }

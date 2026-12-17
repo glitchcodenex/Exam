@@ -1,5 +1,5 @@
 /* STUDY//HQ — service worker (offline-first, cache-safe updates) */
-const CACHE_VERSION = 'studyhq-v1.0.0';
+const CACHE_VERSION = 'studyhq-v1.1.0';
 const CORE_ASSETS = [
   './',
   'index.html',

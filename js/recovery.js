@@ -28,7 +28,8 @@
     if (subject && subject.examDate) {
       const daysToExam = d.daysBetween(todayStr, subject.examDate);
       if (daysToExam < 0) return d.addDays(todayStr, 14);
-      return Math.max(todayStr, d.addDays(subject.examDate, -1));
+      const lastDay = d.addDays(subject.examDate, -1);
+      return lastDay < todayStr ? todayStr : lastDay;
     }
     return d.addDays(todayStr, 14);
   }
